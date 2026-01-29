@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-primary text-white;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  body.light-mode {
+    @apply bg-gray-50 text-gray-900;
+  }
+  * {
+    @apply selection:bg-text selection:text-primary;
+  }
+  .light-mode * {
+    @apply selection:bg-blue-500 selection:text-white;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl shadow-2xl;
+  }
+  .light-mode .glass {
+    @apply bg-white/90 backdrop-blur-lg border border-gray-200/50 shadow-xl;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-[#40C9FF] to-[#FFFFFF] bg-clip-text text-transparent;
+  }
+  .light-mode .gradient-text {
+    @apply bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600;
+  }
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    background: linear-gradient(to right, #40C9FF, #FFFFFF);
+    background-size: 200% 200%;
+    border-radius: 0.75rem;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: gradient-shift 3s ease infinite;
+  }
+  .light-mode .gradient-border::before {
+    background: linear-gradient(to right, #2563eb, #9333ea, #ec4899);
+    background-size: 200% 200%;
+  }
+  .animate-on-scroll {
+    @apply opacity-0 translate-y-4 transition-all duration-700 ease-out;
+  }
+  .animate-on-scroll.animate {
+    @apply opacity-100 translate-y-0;
+  }
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+
+  /* Light Mode Overrides */
+  .light-mode .text-text {
+    @apply text-blue-600;
+  }
+  .light-mode .text-highlight {
+    @apply text-purple-600;
+  }
+  .light-mode .text-primary {
+    @apply text-gray-900;
+  }
+  .light-mode .bg-primary {
+    @apply bg-gray-50;
+  }
+  .light-mode .bg-secondary {
+    @apply bg-white;
+  }
+  .light-mode .bg-accent {
+    @apply bg-gray-100;
+  }
+  .light-mode .text-gray-300 {
+    @apply text-gray-600;
+  }
+  .light-mode .text-gray-400 {
+    @apply text-gray-500;
+  }
+  .light-mode .border-white\/20 {
+    @apply border-gray-300/50;
+  }
+  .light-mode .hover\:bg-white\/20:hover {
+    @apply hover:bg-gray-100/50;
+  }
+  .light-mode .hover\:bg-white\/10:hover {
+    @apply hover:bg-gray-50/50;
+  }
+  .light-mode .bg-white\/20 {
+    @apply bg-gray-100/50;
+  }
+  .light-mode .bg-white\/10 {
+    @apply bg-gray-50/50;
+  }
+  .hero-bg {
+    @apply bg-gradient-to-br from-primary via-secondary to-accent;
+  }
+  .light-mode .hero-bg {
+    @apply bg-gradient-to-br from-blue-50 via-white to-purple-50;
+  }
+  .about-bg {
+    @apply bg-gradient-to-b from-secondary to-primary;
+  }
+  .light-mode .about-bg {
+    @apply bg-gradient-to-b from-gray-100 to-white;
+  }
+  .projects-bg {
+    @apply bg-gradient-to-b from-primary to-secondary;
+  }
+  .light-mode .projects-bg {
+    @apply bg-gradient-to-b from-white to-gray-50;
+  }
+  .experience-bg {
+    @apply bg-gradient-to-b from-secondary to-primary;
+  }
+  .light-mode .experience-bg {
+    @apply bg-gradient-to-b from-gray-50 to-white;
+  }
+  .light-mode .text-white\/80 {
+    @apply text-gray-700;
+  }
+  .light-mode .text-white\/60 {
+    @apply text-gray-500;
+  }
+  .light-mode .text-gray-300 {
+    @apply text-gray-600;
+  }
+  .light-mode .text-gray-400 {
+    @apply text-gray-500;
+  }
+  .light-mode .border-white\/10 {
+    @apply border-gray-300/50;
+  }
+  .light-mode .bg-primary\/98 {
+    @apply bg-white/95;
+  }
+  .light-mode .bg-primary\/95 {
+    @apply bg-white/90;
+  }
+  .light-mode .glass {
+    @apply bg-white/95 backdrop-blur-lg border border-gray-200/50 shadow-xl;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 20px rgba(228, 69, 96, 0.5); }
+  to { box-shadow: 0 0 30px rgba(228, 69, 96, 0.8); }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
