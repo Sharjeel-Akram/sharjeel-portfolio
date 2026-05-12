@@ -1,48 +1,40 @@
-'use client'
-
-import Hero from '@/components/Hero'
-import About from '@/components/About'
-import Skills from '@/components/Skills'
-import Experience from '@/components/Experience'
-import Projects from '@/components/Projects'
-import Contact from '@/components/Contact'
-import Navigation from '@/components/Navigation'
-import Loading from './loading'
-import { useState, useEffect } from 'react'
+import React from 'react'
+import { Navigation } from '@/components/Navigation'
+import { Hero } from '@/components/Hero'
+import { CliqrSpotlight } from '@/components/CliqrSpotlight'
+import { About } from '@/components/About'
+import { Services } from '@/components/Services'
+import { Skills } from '@/components/Skills'
+import { Experience } from '@/components/Experience'
+import { Projects } from '@/components/Projects'
+import { Testimonials } from '@/components/Testimonials'
+import { Education } from '@/components/Education'
+import { Contact } from '@/components/Contact'
+import { FooterContainer } from '@/components/FooterContainer'
+import { CliqrFloatingButton } from '@/components/CliqrFloatingButton'
 
 export default function Home() {
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (loading) {
-    return <Loading />;
-  }
-
   return (
-    <main>
+    <main className="relative min-h-screen">
       <Navigation />
-      <section id="hero">
+      <CliqrFloatingButton />
+      
+      <div id="hero">
         <Hero />
-      </section>
-      <section id="about">
-        <About />
-      </section>
-      <section id="skills">
-        <Skills />
-      </section>
-      <section id="experience">
-        <Experience />
-      </section>
-      <section id="projects">
-        <Projects />
-      </section>
-      <section id="contact">
-        <Contact />
-      </section>
+      </div>
+
+      <CliqrSpotlight />
+      
+      <About />
+      <Services />
+      <Skills />
+      <Experience />
+      <Projects />
+      <Testimonials />
+      <Education />
+      <Contact />
+      
+      <FooterContainer />
     </main>
   )
 }

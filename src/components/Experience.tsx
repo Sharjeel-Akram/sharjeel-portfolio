@@ -1,65 +1,102 @@
 'use client'
 
+import React from 'react'
 import { motion } from 'framer-motion'
+import { cn } from '@/lib/utils'
 
 const experiences = [
   {
-    title: 'Front-End Developer',
-    company: 'Zarraud Group of Companies — Payon.app',
-    period: 'June 2025 - Present',
-    description: 'Leading the front-end team for Payon.app, architecting with Next.js and React, implementing role-based routing, optimizing data flows with React Query, and providing technical leadership and mentorship.'
+    role: 'Software Engineer',
+    company: 'Expertflow',
+    subtitle: 'Chat, Voice, Video Contact Center Solutions',
+    duration: 'Feb 2024 – Present',
+    location: 'Lahore, Pakistan',
+    isCurrent: true,
+    achievements: [
+      'Built a JavaScript CTI Connector for Cisco Finesse — auto-populates customer records on incoming calls, enables click-to-dial, and logs outcomes across Salesforce, HubSpot, ServiceNow, and MS Dynamics, removing <span class="text-accent font-bold">~8 minutes</span> of manual data entry per call.',
+      'Cut CRM integration delivery time from <span class="text-accent font-bold">~3 weeks</span> to under <span class="text-accent font-bold">4 days</span> with a reusable connector configuration layer.',
+      'Built React.js self-serve dashboards — post-go-live support tickets dropped <span class="text-accent font-bold">~50%</span>.',
+      'Containerized CTI services with Docker + Kubernetes — unplanned downtime dropped <span class="text-accent font-bold">~40%</span> with zero-downtime rolling deployments.',
+      'Reduced first-connect failure rate from <span class="text-accent font-bold">~12%</span> to under <span class="text-accent font-bold">~2%</span> via JWT auth, input validation, and structured error handling.'
+    ]
   },
   {
-    title: 'Software Engineer',
-    company: 'Expertflow — Chat, Voice, Video Contact Center Solutions',
-    period: 'Feb 2024 - Present',
-    description: 'Developed JavaScript APIs for CRM integrations, optimized Express.js endpoints, implemented containerized deployments with Docker and Kubernetes, and collaborated on custom integrations.'
+    role: 'Front-End Developer Lead',
+    company: 'Zarraud Group of Companies',
+    subtitle: 'Payon.app (Remote)',
+    duration: 'May 2025 – April 2026',
+    location: 'Remote',
+    isCurrent: false,
+    achievements: [
+      'Led the frontend team — built the entire Next.js + React codebase from scratch with <span class="text-accent font-bold">40+</span> reusable components across 3 portals.',
+      'Replaced polling with WebSocket + React Query — order-status latency dropped from <span class="text-accent font-bold">~4 seconds</span> to under <span class="text-accent font-bold">400ms</span>.',
+      'Architected a 6-role permission system eliminating an entire class of unauthorized-access bugs.',
+      'PR-based reviews + ESLint standards — bug-escape rate to staging dropped <span class="text-accent font-bold">~60%</span> within 6 weeks.',
+      'Mentored junior developers, improving team productivity and code quality.'
+    ]
   },
   {
-    title: 'Full Stack Developer',
+    role: 'Full Stack Developer',
     company: 'DHives Pvt Limited',
-    period: 'June 2023 - Dec 2023',
-    description: 'Developed RESTful APIs with Node.js and Express.js, debugged critical bugs, collaborated in agile sprints, and optimized database queries for improved system performance.'
+    duration: 'Jun 2023 – Dec 2023',
+    location: 'Lahore, Pakistan',
+    isCurrent: false,
+    achievements: [
+      'Unblocked a 2-week-delayed launch by resolving <span class="text-accent font-bold">50+</span> pre-release bugs including async race conditions and silent API failures.',
+      'Refactored 3 Node.js/Express endpoints — response time dropped from <span class="text-accent font-bold">~1.8s</span> to under <span class="text-accent font-bold">300ms</span> (6x faster), directly reducing user drop-off.',
+      'Maintained <span class="text-accent font-bold">~90%</span> on-time sprint delivery rate while handling simultaneous production triage.'
+    ]
   }
 ]
 
-export default function Experience() {
+export function Experience() {
   return (
-    <section className="py-12 md:py-10 px-4 md:px-8 experience-bg">
-      <div className="max-w-4xl mx-auto">
-        <motion.h2
-          className="text-3xl md:text-4xl font-bold mb-6 md:mb-6 gradient-text text-center"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          Professional Experience
-        </motion.h2>
-        <div className="relative">
-          <div className="absolute left-4 md:left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-text to-highlight"></div>
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={index}
-              className="mb-8 md:mb-12 ml-10 md:ml-16 relative"
-              initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.2 }}
-            >
-              <div className="absolute -left-10 md:-left-16 w-3 h-3 md:w-4 md:h-4 bg-text dark:bg-blue-400 rounded-full border-2 md:border-4 border-primary dark:border-blue-200 animate-pulse"></div>
-              <div className="glass p-4 md:p-6 rounded-lg hover:shadow-2xl transition-shadow">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3 md:mb-4 gap-1 md:gap-0">
-                  <h3 className="text-lg md:text-xl font-semibold">{exp.title}</h3>
-                  <span className="text-sm md:text-base text-gray-600 dark:text-gray-400 font-medium">{exp.period}</span> 
+    <section id="experience" className="section-padding">
+      <div className="container-custom">
+        <h2 className="mb-16">Work Experience</h2>
+
+        <div className="relative border-l border-border-default ml-4 md:ml-6 space-y-12">
+          {experiences.map((exp, idx) => (
+            <div key={idx} className="relative pl-10 md:pl-12">
+              {/* Dot */}
+              <div className="absolute left-[-5px] top-2 w-2.5 h-2.5 bg-accent rounded-full border-4 border-background box-content"></div>
+              
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                className="card-base"
+              >
+                <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+                  <div>
+                    <div className="flex items-center gap-3 mb-1">
+                      <h3 className="text-xl">{exp.role}</h3>
+                      {exp.isCurrent && (
+                        <span className="px-2 py-0.5 border border-accent/30 text-accent text-[10px] uppercase tracking-wider rounded-full font-semibold">
+                          Current Role
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-primary-text font-medium">{exp.company}</p>
+                    {exp.subtitle && <p className="text-sm text-subtle-text italic">{exp.subtitle}</p>}
+                  </div>
+                  <div className="text-right md:text-right flex flex-col items-start md:items-end">
+                    <span className="text-sm font-mono-custom text-primary-text">{exp.duration}</span>
+                    <span className="text-xs text-subtle-text">{exp.location}</span>
+                  </div>
                 </div>
-                <p className="text-sm md:text-base text-highlight dark:text-blue-300 font-medium mb-2">{exp.company}</p>
-                <p className="text-sm md:text-base mb-4 text-gray-300 leading-relaxed">{exp.description}</p>
-                {/* <ul className="list-disc list-inside text-sm text-gray-400">
+
+                <ul className="space-y-3">
                   {exp.achievements.map((achievement, i) => (
-                    <li key={i}>{achievement}</li>
+                    <li key={i} className="flex gap-3 text-muted-text text-sm leading-relaxed">
+                      <span className="text-accent mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-accent"></span>
+                      <span dangerouslySetInnerHTML={{ __html: achievement }} />
+                    </li>
                   ))}
-                </ul> */}
-              </div>
-            </motion.div>
+                </ul>
+              </motion.div>
+            </div>
           ))}
         </div>
       </div>

@@ -1,189 +1,225 @@
 'use client'
 
-import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Sphere, MeshDistortMaterial, Float, Stars } from '@react-three/drei'
-import { motion } from 'framer-motion'
-import { Suspense } from 'react'
-import Image from 'next/image'
-import { Github, Linkedin, Mail } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Github, Linkedin, Mail, ArrowRight, Download } from 'lucide-react'
+import Link from 'next/link'
+import { cn } from '@/lib/utils'
 
-function Scene() {
-    return (
-        <>
-            <ambientLight intensity={0.5} />
-            <directionalLight position={[3, 2, 1]} />
-            <Stars radius={100} depth={50} count={2000} factor={4} saturation={0} fade speed={1} />
-            {/* Subtle floating spheres for depth */}
-            <Float speed={2} rotationIntensity={0.5} floatIntensity={1}>
-                <Sphere args={[0.5, 50, 100]} position={[3, 1, 0]}>
-                    <MeshDistortMaterial
-                        color="#16213e"
-                        attach="material"
-                        distort={0.1}
-                        speed={1.5}
-                        roughness={0.3}
-                    />
-                </Sphere>
-            </Float>
-            <Float speed={1.8} rotationIntensity={0.8} floatIntensity={1.5}>
-                <Sphere args={[0.3, 30, 60]} position={[-3, -1, 0]}>
-                    <MeshDistortMaterial
-                        color="#0f3460"
-                        attach="material"
-                        distort={0.2}
-                        speed={1}
-                        roughness={0.2}
-                    />
-                </Sphere>
-            </Float>
-        </>
-    )
-}
+const roles = [
+  'Software Engineer',
+  'Full Stack Developer',
+  'AI & Automation Engineer',
+  'CRM Integration Specialist',
+  'Your Digital Growth Partner',
+]
 
-export default function Hero() {
-    const socialLinks = [
-        { icon: Github, href: 'https://github.com/Sharjeel-Akram', label: 'GitHub' },
-        { icon: Linkedin, href: 'https://linkedin.com/in/sharjeel-akram', label: 'LinkedIn' },
-        { icon: Mail, href: '#contact', label: 'Email' }
-    ]
+const SOCIAL_LINKS = [
+  {
+    href: 'https://github.com/Sharjeel-Akram',
+    ariaLabel: 'GitHub',
+    Icon: Github,
+    activeClass: 'text-[#181717] dark:text-[#f0f6fc]',
+    activeBgClass:
+      'bg-neutral-100 shadow-sm ring-1 ring-neutral-200/80 dark:bg-[#21262d] dark:ring-white/15',
+  },
+  {
+    href: 'https://linkedin.com/in/sharjeel-akram',
+    ariaLabel: 'LinkedIn',
+    Icon: Linkedin,
+    /** Solid brand tile when active (hover or carousel) — white icon on LinkedIn blue */
+    activeClass: 'text-white',
+    activeBgClass: 'bg-[#0A66C2] shadow-md ring-1 ring-[#0A66C2] dark:bg-[#0A66C2] dark:ring-white/20',
+  },
+  {
+    href: 'mailto:sharjeel.akram0200@gmail.com',
+    ariaLabel: 'Email',
+    Icon: Mail,
+    activeClass: 'text-[#EA4335]',
+    activeBgClass:
+      'bg-[#EA4335]/10 shadow-sm ring-1 ring-[#EA4335]/25 dark:bg-[#EA4335]/18 dark:ring-[#EA4335]/30',
+  },
+] as const
 
-    const skills = ["React", "Next.js", "Node.js", "TypeScript", "TailwindCSS", "Three.js"]
+const SOCIAL_ROTATE_MS = 2800
 
-    return (
-        <section className="h-screen flex flex-col items-center justify-center relative overflow-hidden hero-bg px-4 pt-16 md:pt-0">
-            {/* 3D Canvas Background */}
-            <div className="absolute inset-0 z-0">
-                <Canvas camera={{ position: [0, 0, 5] }}>
-                    <Suspense fallback={null}>
-                        <Scene />
-                    </Suspense>
-                    <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.3} />
-                </Canvas>
-            </div>
+export function Hero() {
+  const reduceMotion = useReducedMotion()
+  const [roleIndex, setRoleIndex] = useState(0)
+  const [displayedText, setDisplayedText] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [activeSocial, setActiveSocial] = useState(0)
+  const [hoveredSocial, setHoveredSocial] = useState<number | null>(null)
 
-            {/* Hero Content */}
-            <div className="z-10 text-center max-w-3xl">
-                {/* Profile Image */}
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.5 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1, ease: "easeOut" }}
-                    className="mt-4 md:mt-20 mb-4 md:mb-6"
+  useEffect(() => {
+    const currentRole = roles[roleIndex]
+    const typingSpeed = isDeleting ? 40 : 80
+
+    const timer = setTimeout(() => {
+      if (!isDeleting && displayedText === currentRole) {
+        setTimeout(() => setIsDeleting(true), 2000)
+      } else if (isDeleting && displayedText === '') {
+        setIsDeleting(false)
+        setRoleIndex((prev) => (prev + 1) % roles.length)
+      } else {
+        setDisplayedText(
+          isDeleting
+            ? currentRole.substring(0, displayedText.length - 1)
+            : currentRole.substring(0, displayedText.length + 1)
+        )
+      }
+    }, typingSpeed)
+
+    return () => clearTimeout(timer)
+  }, [displayedText, isDeleting, roleIndex])
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setActiveSocial((i) => (i + 1) % SOCIAL_LINKS.length)
+    }, SOCIAL_ROTATE_MS)
+    return () => clearInterval(id)
+  }, [])
+
+  const stats = [
+    { value: '3+', label: 'Years of Experience' },
+    { value: '50+', label: 'Projects Delivered' },
+    { value: '4', label: 'CRM Platforms Integrated' },
+    { value: '60%', label: 'Bug Reduction Achieved' },
+  ]
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  }
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
+  }
+
+  return (
+    <section className="relative flex min-h-[100dvh] min-h-screen items-center justify-center pt-14 pb-10 sm:pb-12 md:pt-22 md:pb-0">
+      <div className="container-custom flex w-full max-w-full flex-col items-center px-4 text-center sm:px-6">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="w-full space-y-6 pt-12 text-center sm:space-y-7 sm:pt-16 md:space-y-8 md:pt-12"
+        >
+          <motion.div
+            variants={itemVariants}
+            className="mx-auto inline-flex max-w-[min(100%,20rem)] flex-wrap items-center justify-center gap-2 rounded-full border border-border-default bg-elevated px-3 py-1.5 text-[11px] font-medium leading-snug text-muted-text sm:max-w-none sm:px-3.5 sm:text-xs"
+          >
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-success" />
+            <span>Available for Freelance &amp; Contract Work</span>
+          </motion.div>
+
+          <div className="-mt-4 space-y-2 sm:-mt-5 sm:space-y-2.5 md:-mt-4 md:space-y-3">
+            <motion.h1
+              variants={itemVariants}
+              className="mx-auto w-full max-w-4xl px-1 text-center font-heading text-[1.85rem] font-bold leading-[1.15] tracking-tight text-balance sm:text-[2.35rem] md:text-[56px] lg:text-[64px]"
+            >
+              Hi, I&apos;m Sharjeel Akram
+            </motion.h1>
+
+            <motion.div
+              variants={itemVariants}
+              className="flex min-h-[2.5rem] w-full items-center justify-center px-2 sm:min-h-[2.75rem] md:min-h-12"
+            >
+              <p className="w-full min-w-0 text-balance px-1 font-heading text-lg font-semibold text-accent sm:text-2xl md:text-3xl">
+                {displayedText}
+                <span className="ml-1 inline-block animate-pulse align-middle">|</span>
+              </p>
+            </motion.div>
+
+            <motion.p
+              variants={itemVariants}
+              className="mx-auto max-w-[560px] px-1 text-base leading-relaxed sm:text-lg"
+            >
+              I build intelligent, high-performance digital systems — from CRM-integrated contact centers to
+              AI-powered automation workflows — that make businesses faster, smarter, and more profitable.
+            </motion.p>
+          </div>
+
+          <motion.div
+            variants={itemVariants}
+            className="mx-auto flex w-full max-w-md flex-row flex-wrap items-stretch justify-center gap-3 pt-2 sm:max-w-none sm:gap-4"
+          >
+            <Link
+              href="#projects"
+              className="btn-primary inline-flex min-h-[48px] flex-1 basis-0 items-center justify-center gap-2 px-3 py-3 text-center sm:flex-initial sm:px-8"
+            >
+              View My Work <ArrowRight size={18} className="shrink-0" />
+            </Link>
+            <Link
+              href="/Sharjeel_CV.pdf"
+              className="btn-outline inline-flex min-h-[48px] flex-1 basis-0 items-center justify-center gap-2 px-3 py-3 text-center sm:flex-initial sm:px-8"
+            >
+              Download CV <Download size={18} className="shrink-0" />
+            </Link>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="flex items-center justify-center gap-8 pt-2 sm:gap-10 md:pt-4"
+          >
+            {SOCIAL_LINKS.map(({ href, ariaLabel, Icon, activeClass, activeBgClass }, idx) => {
+              const highlighted = hoveredSocial !== null ? hoveredSocial : activeSocial
+              const isActive = highlighted === idx
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    'flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl p-2.5 transition-all duration-500 ease-out',
+                    isActive
+                      ? cn(activeBgClass, activeClass, !reduceMotion && 'scale-110', 'border-transparent')
+                      : cn(
+                          'scale-100 border border-border-default/50 bg-elevated/70 text-subtle-text/35 dark:bg-elevated/45',
+                          'hover:border-border-default hover:bg-elevated'
+                        )
+                  )}
+                  aria-label={ariaLabel}
+                  onMouseEnter={() => setHoveredSocial(idx)}
+                  onMouseLeave={() => setHoveredSocial(null)}
+                  onFocus={() => setHoveredSocial(idx)}
+                  onBlur={() => setHoveredSocial(null)}
                 >
-                    <Image
-                        src="/Profile.jpeg"
-                        alt="Sharjeel Profile"
-                        width={200}
-                        height={200}
-                        className="w-32 h-32 md:w-40 md:h-40 rounded-full mx-auto border-4 border-white/20 shadow-2xl object-cover"
-                    />
-                </motion.div>
+                  <Icon size={22} className="sm:h-6 sm:w-6" aria-hidden />
+                </Link>
+              )
+            })}
+          </motion.div>
 
-                {/* Name */}
-                <motion.h1
-                    className="text-4xl md:text-6xl font-bold gradient-text mb-4 animate-float"
-                    initial={{ opacity: 0, scale: 0.5 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1, delay: 0.2 }}
-                >
-                    Hi, I&apos;m Software Engineer
-                </motion.h1>
-
-                {/* Short Bio */}
-                <motion.p
-                    className="text-base md:text-xl text-gray-300 mb-4"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.4 }}
-                >
-                    I&apos;m Sharjeel Akram, a passionate full-Stack Developer with 2.5 years of experience based in Pakistan.📍
-                </motion.p>
-
-                {/* Social Links */}
-                <motion.div
-                    className="flex justify-center gap-6 mb-6"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.8 }}
-                >
-                    {socialLinks.map((social) => (
-                        <motion.a
-                            key={social.label}
-                            href={social.href}
-                            {...(social.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                            className="p-3 glass gradient-border rounded-2xl hover:bg-white/10 transition-all duration-300"
-                            whileHover={{ scale: 1.1, rotate: 5, boxShadow: "0 0 20px rgba(228, 69, 96, 0.3)" }}
-                            whileTap={{ scale: 0.9 }}
-                        >
-                            <social.icon size={24} />
-                        </motion.a>
-                    ))}
-                </motion.div>
-
-                {/* CTA Buttons */}
-                <motion.div
-                    className="flex justify-center gap-2 md:gap-4 mb-4 md:mb-6"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 1.2 }}
-                >
-                    <motion.a
-                        href="#work"
-                        className="glass px-3 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-lg font-medium hover:bg-white/20 hover:scale-105 transition-all duration-300 shadow-md"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                    >
-                        Explore My Work
-                    </motion.a>
-                    <motion.a
-                        href="/Sharjeel_Resume.pdf"
-                        target="_blank"
-                        className="glass px-3 py-2 md:px-6 md:py-3 rounded-full text-sm md:text-lg font-medium hover:bg-white/20 hover:scale-105 transition-all duration-300 shadow-md"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                    >
-                        Download Resume
-                    </motion.a>
-                </motion.div>
-
-                {/* Achievements / Social Proof */}
-                <motion.div
-                    className="flex justify-center gap-4 md:gap-8 mb-6 md:mb-8 text-gray-300"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 1 }}
-                >
-                    <div className="text-center">
-                        <p className="font-bold text-base md:text-2xl">2.5+</p>
-                        <p className="text-xs md:text-base">Years Experience</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="font-bold text-base md:text-2xl">10+</p>
-                        <p className="text-xs md:text-base">Projects Delivered</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="font-bold text-base md:text-2xl">100k+</p>
-                        <p className="text-xs md:text-base">Lines of Code</p>
-                    </div>
-                    {/* <div className="text-center">
-            <p className="font-bold text-lg md:text-2xl">20+</p>
-            <p className="text-sm md:text-base">Happy Clients</p>
-          </div> */}
-                </motion.div>
-            </div>
-
-            {/* Scroll Indicator */}
-            <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
-                <motion.div
-                    animate={{ y: [0, 10, 0] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="text-white/50"
-                >
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M7 13L12 18L17 13M7 6L12 11L17 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                </motion.div>
-            </div>
-        </section>
-    )
+          <motion.div
+            variants={itemVariants}
+            className="mx-auto grid w-full max-w-5xl grid-cols-2 gap-x-8 gap-y-10 border-t border-border-default pt-4 md:grid-cols-4 md:gap-x-0 md:gap-y-0 md:pt-6"
+          >
+            {stats.map((stat, idx) => (
+              <div
+                key={idx}
+                className={cn(
+                  'flex min-h-[5rem] flex-col items-center justify-center gap-1.5 text-center sm:min-h-0 sm:gap-2',
+                  'px-4 py-1 md:min-h-[6rem] md:px-6 lg:px-10',
+                  idx > 0 && 'md:border-l md:border-border-default'
+                )}
+              >
+                <span className="font-heading text-2xl font-bold tabular-nums text-primary-text sm:text-3xl md:text-4xl">
+                  {stat.value}
+                </span>
+                <span className="max-w-[12rem] text-[10px] uppercase leading-snug tracking-widest text-subtle-text sm:max-w-[14rem] sm:text-xs md:leading-normal">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  )
 }

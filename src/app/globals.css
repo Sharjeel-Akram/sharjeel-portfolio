@@ -2,172 +2,114 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --background: #ffffff;
+  --card: #f4f4f5;
+  --elevated: #e4e4e7;
+  --primary-text: #09090b;
+  --muted-text: #71717a;
+  --subtle-text: #a1a1aa;
+  --accent: #2563eb;
+  --border-default: #e4e4e7;
+  --border-hover: #d4d4d8;
+  --success: #22c55e;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --card: #111111;
+  --elevated: #1a1a1a;
+  --primary-text: #ffffff;
+  --muted-text: #a1a1aa;
+  --subtle-text: #52525b;
+  --accent: #2563eb;
+  --border-default: #27272a;
+  --border-hover: #3f3f46;
+  --success: #22c55e;
+}
+
 @layer base {
-  html {
-    scroll-behavior: smooth;
-  }
   body {
-    @apply bg-primary text-white;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-background text-primary-text font-body transition-colors duration-300;
   }
-  body.light-mode {
-    @apply bg-gray-50 text-gray-900;
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading text-primary-text tracking-tight;
   }
-  * {
-    @apply selection:bg-text selection:text-primary;
+
+  h1 {
+    @apply text-[40px] md:text-[64px] font-bold tracking-[-2px] leading-tight;
   }
-  .light-mode * {
-    @apply selection:bg-blue-500 selection:text-white;
+
+  h2 {
+    @apply text-[32px] md:text-[40px] font-semibold tracking-[-1px] leading-snug;
+  }
+
+  h3 {
+    @apply text-[20px] md:text-[24px] font-semibold;
+  }
+
+  p {
+    @apply text-muted-text leading-[1.7];
   }
 }
 
 @layer components {
-  .glass {
-    @apply bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl shadow-2xl;
-  }
-  .light-mode .glass {
-    @apply bg-white/90 backdrop-blur-lg border border-gray-200/50 shadow-xl;
-  }
-  .gradient-text {
-    @apply bg-gradient-to-r from-[#40C9FF] to-[#FFFFFF] bg-clip-text text-transparent;
-  }
-  .light-mode .gradient-text {
-    @apply bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600;
-  }
-  .gradient-border {
-    position: relative;
-  }
-  .gradient-border::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 2px;
-    background: linear-gradient(to right, #40C9FF, #FFFFFF);
-    background-size: 200% 200%;
-    border-radius: 0.75rem;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    animation: gradient-shift 3s ease infinite;
-  }
-  .light-mode .gradient-border::before {
-    background: linear-gradient(to right, #2563eb, #9333ea, #ec4899);
-    background-size: 200% 200%;
-  }
-  .animate-on-scroll {
-    @apply opacity-0 translate-y-4 transition-all duration-700 ease-out;
-  }
-  .animate-on-scroll.animate {
-    @apply opacity-100 translate-y-0;
-  }
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-  .animate-glow {
-    animation: glow 2s ease-in-out infinite alternate;
+  .container-custom {
+    @apply max-w-container mx-auto px-6;
   }
 
-  /* Light Mode Overrides */
-  .light-mode .text-text {
-    @apply text-blue-600;
+  .section-padding {
+    @apply py-section-mobile md:py-section;
   }
-  .light-mode .text-highlight {
-    @apply text-purple-600;
+
+  .card-base {
+    @apply bg-card border border-border-default rounded-card p-8 transition-all duration-default hover:border-border-hover;
   }
-  .light-mode .text-primary {
-    @apply text-gray-900;
+
+  .btn-primary {
+    @apply bg-accent text-white px-6 py-3 rounded-md font-medium transition-all duration-150 hover:opacity-90 active:scale-[0.98];
   }
-  .light-mode .bg-primary {
-    @apply bg-gray-50;
+
+  .btn-outline {
+    @apply border border-border-default text-primary-text px-6 py-3 rounded-md font-medium transition-all duration-150 hover:border-border-hover hover:bg-elevated active:scale-[0.98];
   }
-  .light-mode .bg-secondary {
-    @apply bg-white;
+
+  .badge-success {
+    @apply flex items-center gap-2 px-3 py-1 bg-elevated border border-border-default rounded-full text-xs font-medium text-muted-text;
   }
-  .light-mode .bg-accent {
-    @apply bg-gray-100;
-  }
-  .light-mode .text-gray-300 {
-    @apply text-gray-600;
-  }
-  .light-mode .text-gray-400 {
-    @apply text-gray-500;
-  }
-  .light-mode .border-white\/20 {
-    @apply border-gray-300/50;
-  }
-  .light-mode .hover\:bg-white\/20:hover {
-    @apply hover:bg-gray-100/50;
-  }
-  .light-mode .hover\:bg-white\/10:hover {
-    @apply hover:bg-gray-50/50;
-  }
-  .light-mode .bg-white\/20 {
-    @apply bg-gray-100/50;
-  }
-  .light-mode .bg-white\/10 {
-    @apply bg-gray-50/50;
-  }
-  .hero-bg {
-    @apply bg-gradient-to-br from-primary via-secondary to-accent;
-  }
-  .light-mode .hero-bg {
-    @apply bg-gradient-to-br from-blue-50 via-white to-purple-50;
-  }
-  .about-bg {
-    @apply bg-gradient-to-b from-secondary to-primary;
-  }
-  .light-mode .about-bg {
-    @apply bg-gradient-to-b from-gray-100 to-white;
-  }
-  .projects-bg {
-    @apply bg-gradient-to-b from-primary to-secondary;
-  }
-  .light-mode .projects-bg {
-    @apply bg-gradient-to-b from-white to-gray-50;
-  }
-  .experience-bg {
-    @apply bg-gradient-to-b from-secondary to-primary;
-  }
-  .light-mode .experience-bg {
-    @apply bg-gradient-to-b from-gray-50 to-white;
-  }
-  .light-mode .text-white\/80 {
-    @apply text-gray-700;
-  }
-  .light-mode .text-white\/60 {
-    @apply text-gray-500;
-  }
-  .light-mode .text-gray-300 {
-    @apply text-gray-600;
-  }
-  .light-mode .text-gray-400 {
-    @apply text-gray-500;
-  }
-  .light-mode .border-white\/10 {
-    @apply border-gray-300/50;
-  }
-  .light-mode .bg-primary\/98 {
-    @apply bg-white/95;
-  }
-  .light-mode .bg-primary\/95 {
-    @apply bg-white/90;
-  }
-  .light-mode .glass {
-    @apply bg-white/95 backdrop-blur-lg border border-gray-200/50 shadow-xl;
+
+  .badge-success .dot {
+    @apply w-2 h-2 bg-success rounded-full;
   }
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
 }
 
-@keyframes glow {
-  from { box-shadow: 0 0 20px rgba(228, 69, 96, 0.5); }
-  to { box-shadow: 0 0 30px rgba(228, 69, 96, 0.8); }
+::-webkit-scrollbar-track {
+  background: var(--background);
 }
 
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}
+
+/* Typography Overrides */
+.font-mono-custom {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 13px;
+}
+
+/* Remove default focus styles for custom ones */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

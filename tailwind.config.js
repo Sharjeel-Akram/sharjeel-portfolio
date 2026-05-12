@@ -9,35 +9,44 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#0f0f23',
-        secondary: '#1a1a2e',
-        accent: '#16213e',
-        highlight: '#0f3460',
-        text: '#e94560',
-        glass: 'rgba(255, 255, 255, 0.1)',
+        background: 'var(--background)',
+        card: 'var(--card)',
+        elevated: 'var(--elevated)',
+        'primary-text': 'var(--primary-text)',
+        'muted-text': 'var(--muted-text)',
+        'subtle-text': 'var(--subtle-text)',
+        accent: 'var(--accent)',
+        'border-default': 'var(--border-default)',
+        'border-hover': 'var(--border-hover)',
+        success: 'var(--success)',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        mono: ['Fira Code', 'monospace'],
+        heading: ['var(--font-bricolage)', 'sans-serif'],
+        body: ['var(--font-dm-sans)', 'sans-serif'],
+        mono: ['var(--font-jetbrains-mono)', 'monospace'],
       },
-      animation: {
-        'fade-in': 'fadeIn 0.5s ease-in-out',
-        'slide-up': 'slideUp 0.5s ease-out',
-        'float': 'float 3s ease-in-out infinite',
+      maxWidth: {
+        container: '1200px',
+      },
+      spacing: {
+        section: '120px',
+        'section-mobile': '80px',
+      },
+      borderRadius: {
+        card: '12px',
+      },
+      transitionDuration: {
+        default: '200ms',
       },
       keyframes: {
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
+        'testimonial-marquee': {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
         },
-        slideUp: {
-          '0%': { transform: 'translateY(20px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
+      },
+      animation: {
+        'testimonial-marquee':
+          'testimonial-marquee 42s linear infinite',
       },
     },
   },

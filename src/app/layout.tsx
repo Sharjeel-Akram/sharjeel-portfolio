@@ -1,26 +1,40 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+import { ThemeProvider } from '@/components/theme-provider'
 
-const inter = Inter({ subsets: ['latin'] })
+const bricolage = Bricolage_Grotesque({ 
+  subsets: ['latin'],
+  variable: '--font-bricolage',
+  display: 'swap',
+})
+
+const dmSans = DM_Sans({ 
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+})
+
+const jetbrainsMono = JetBrains_Mono({ 
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
-  title: 'Sharjeel - Software Engineer',
-  description: 'Portfolio of Sharjeel, a software engineer specializing in modern web technologies, and innovative solutions.',
-  keywords: 'software engineer, portfolio, web development, Next.js, React',
-  authors: [{ name: 'Sharjeel' }],
+  title: 'Sharjeel Akram | Senior Software Engineer & AI Architect',
+  description: 'Premium software engineering and AI automation solutions. I build intelligent, high-performance digital systems for modern businesses.',
+  keywords: 'Sharjeel Akram, Software Engineer, AI Automation, Full Stack Developer, CRM Integration, Lahore, Pakistan',
+  authors: [{ name: 'Sharjeel Akram' }],
+  icons: {
+    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
+    shortcut: '/favicon.svg',
+  },
   openGraph: {
-    title: 'Sharjeel - Software Engineer',
-    description: 'Explore my portfolio showcasing cutting-edge projects and expertise.',
-    url: 'https://sharjeel.dev',
-    siteName: 'Sharjeel Portfolio',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-      },
-    ],
+    title: 'Sharjeel Akram | Senior Software Engineer & AI Architect',
+    description: 'Intelligent, high-performance digital systems — from CRM-integrated contact centers to AI-powered automation workflows.',
+    url: 'https://sharjeel-akram.dev', // Update if known
+    siteName: 'Sharjeel Akram Portfolio',
     locale: 'en_US',
     type: 'website',
   },
@@ -32,12 +46,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} relative overflow-x-hidden`}>
-
-        <div className="relative z-10">
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${bricolage.variable} ${dmSans.variable} ${jetbrainsMono.variable} font-body bg-background text-primary-text antialiased`}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           {children}
-        </div>
+        </ThemeProvider>
       </body>
     </html>
   )
