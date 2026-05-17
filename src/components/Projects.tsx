@@ -77,10 +77,25 @@ const projects: ProjectItem[] = [
   },
 ]
 
-const PAGE_SIZE = 4
+const DESKTOP_PAGE_SIZE = 4
+const MOBILE_PAGE_SIZE = 1
 
 /** Matches Skills-style cadence; interval resets when `page` changes */
 const AUTO_ADVANCE_MS = 5500
+
+function useProjectsPageSize() {
+  const [pageSize, setPageSize] = useState(MOBILE_PAGE_SIZE)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const sync = () => setPageSize(mq.matches ? DESKTOP_PAGE_SIZE : MOBILE_PAGE_SIZE)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  return pageSize
+}
 
 type ProjectCardProps = {
   project: ProjectItem
@@ -98,23 +113,23 @@ const ProjectCard = forwardRef<HTMLDivElement, ProjectCardProps>(function Projec
   return (
     <motion.div
       ref={ref}
-      layout
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.4 }}
+      layout={false}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.3 }}
       className={cn(
-        'card-base p-0 overflow-hidden flex flex-col h-full min-h-0',
+        'card-base p-0 overflow-hidden flex flex-col h-full min-h-0 min-w-0 w-full',
         project.featured &&
           'border-accent/55 bg-gradient-to-br from-accent/[0.06] to-transparent shadow-lg shadow-accent/10 ring-1 ring-accent/25',
         className
       )}
     >
-      <div className="bg-elevated p-4 border-b border-border-default flex items-center justify-between shrink-0">
-        <span className="font-mono-custom text-xs text-subtle-text">
+      <div className="bg-elevated px-4 py-3 sm:p-4 border-b border-border-default flex items-center justify-between shrink-0 gap-3">
+        <span className="font-mono-custom text-[10px] sm:text-xs text-subtle-text shrink-0">
           PROJECT_{String(index + 1).padStart(2, '0')}
         </span>
-        <div className="flex gap-4">
+        <div className="flex gap-3 sm:gap-4 shrink-0">
           {ghIsExternal ? (
             <a
               href={project.github}
@@ -148,29 +163,29 @@ const ProjectCard = forwardRef<HTMLDivElement, ProjectCardProps>(function Projec
         </div>
       </div>
 
-      <div className="p-8 flex flex-col flex-grow">
+      <div className="p-5 sm:p-6 md:p-8 flex flex-col flex-grow min-w-0">
         <div className="mb-2 flex items-center gap-2">
           <span className="text-[10px] uppercase tracking-widest text-accent font-bold">{project.category}</span>
         </div>
-        <h3 className="text-2xl mb-3">{project.title}</h3>
+        <h3 className="text-xl sm:text-2xl mb-2 sm:mb-3 leading-tight">{project.title}</h3>
         {project.founderBadge && (
-          <p className="mb-4">
-            <span className="inline-flex items-center rounded-full border border-accent/45 bg-accent/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-accent">
+          <p className="mb-3 sm:mb-4">
+            <span className="inline-flex max-w-full items-center rounded-full border border-accent/45 bg-accent/12 px-2.5 py-1 sm:px-3 text-[10px] sm:text-[11px] font-bold uppercase tracking-wide sm:tracking-wider text-accent">
               {project.founderBadge}
             </span>
           </p>
         )}
         <p
           className={cn(
-            'text-sm leading-relaxed flex-grow',
-            project.featured ? 'mb-4' : 'mb-8'
+            'text-sm leading-relaxed flex-grow break-words',
+            project.featured ? 'mb-3 sm:mb-4' : 'mb-5 sm:mb-8'
           )}
         >
           {project.description}
         </p>
 
         {project.featured && demoIsExternal && (
-          <p className="mb-6">
+          <p className="mb-4 sm:mb-6">
             <a
               href={project.demo}
               target="_blank"
@@ -184,9 +199,12 @@ const ProjectCard = forwardRef<HTMLDivElement, ProjectCardProps>(function Projec
           </p>
         )}
 
-        <div className="flex flex-wrap gap-2 pt-6 border-t border-border-default mt-auto">
+        <div className="flex flex-wrap gap-x-2 gap-y-1.5 sm:gap-2 pt-4 sm:pt-6 border-t border-border-default mt-auto">
           {project.stack.map((tech) => (
-            <span key={tech} className="font-mono-custom text-[11px] text-subtle-text">
+            <span
+              key={tech}
+              className="font-mono-custom text-[10px] sm:text-[11px] text-subtle-text leading-snug break-words"
+            >
               {tech}
             </span>
           ))}
@@ -197,6 +215,7 @@ const ProjectCard = forwardRef<HTMLDivElement, ProjectCardProps>(function Projec
 })
 
 export function Projects() {
+  const pageSize = useProjectsPageSize()
   const [activeCategory, setActiveCategory] = useState('All')
   const [page, setPage] = useState(0)
   const [isPointerInsideGrid, setIsPointerInsideGrid] = useState(false)
@@ -204,15 +223,19 @@ export function Projects() {
 
   const filteredProjects = projects.filter((p) => activeCategory === 'All' || p.category === activeCategory)
 
-  const totalPages = Math.ceil(filteredProjects.length / PAGE_SIZE)
+  const totalPages = Math.ceil(filteredProjects.length / pageSize)
   const pageProjects =
-    totalPages === 0 ? [] : filteredProjects.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+    totalPages === 0 ? [] : filteredProjects.slice(page * pageSize, (page + 1) * pageSize)
 
   const pauseAuto = isPointerInsideGrid || isPageHidden || totalPages <= 1
 
   useEffect(() => {
     setPage(0)
   }, [activeCategory])
+
+  useEffect(() => {
+    setPage(0)
+  }, [pageSize])
 
   useEffect(() => {
     if (totalPages === 0) return
@@ -259,20 +282,26 @@ export function Projects() {
       />
 
       <div className="container-custom relative">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div>
-            <h2 className="mb-4">Selected Work</h2>
-            <p className="max-w-md">A collection of enterprise-grade solutions and technical experiments.</p>
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-5 md:gap-6">
+          <div className="min-w-0">
+            <h2 className="mb-3 md:mb-4">Selected Work</h2>
+            <p className="max-w-md text-sm sm:text-base">
+              A collection of enterprise-grade solutions and technical experiments.
+            </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div
+            className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 min-w-0 [-ms-overflow-style:none] [scrollbar-width:none] md:flex-wrap md:overflow-visible md:mx-0 md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+            role="group"
+            aria-label="Filter projects by category"
+          >
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
                 className={cn(
-                  'px-4 py-2 rounded-full text-xs font-medium transition-all border',
+                  'shrink-0 min-h-[40px] px-3.5 sm:px-4 py-2 rounded-full text-xs font-medium transition-all border',
                   activeCategory === cat
                     ? 'bg-accent border-accent text-white'
                     : 'bg-elevated border-border-default text-muted-text hover:border-border-hover'
@@ -285,45 +314,72 @@ export function Projects() {
         </div>
 
         <div
-          className="grid grid-cols-1 md:grid-cols-2 gap-8"
-          onMouseEnter={() => setIsPointerInsideGrid(true)}
-          onMouseLeave={() => setIsPointerInsideGrid(false)}
+          className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8 min-w-0"
+          onPointerEnter={() => setIsPointerInsideGrid(true)}
+          onPointerLeave={() => setIsPointerInsideGrid(false)}
         >
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence mode="wait">
             {pageProjects.map((project, idx) => (
               <ProjectCard
                 key={`${page}-${project.title}`}
                 project={project}
-                index={page * PAGE_SIZE + idx}
+                index={page * pageSize + idx}
               />
             ))}
           </AnimatePresence>
         </div>
 
         {totalPages > 1 && (
-          <div className="flex justify-center gap-2 mt-10">
-            <button
-              type="button"
-              onClick={goPrev}
-              className={cn(
-                'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-default bg-background transition-colors',
-                'hover:bg-elevated hover:border-border-hover text-primary-text'
-              )}
-              aria-label="Previous projects"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              className={cn(
-                'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-default bg-background transition-colors',
-                'hover:bg-elevated hover:border-border-hover text-primary-text'
-              )}
-              aria-label="Next projects"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
+          <div className="mt-8 md:mt-10">
+            <p className="mb-3 text-center text-xs text-muted-text md:hidden" aria-live="polite">
+              {page + 1} of {totalPages}
+            </p>
+            <div className="flex flex-col items-center gap-4 md:gap-0">
+              <div
+                className="flex items-center justify-center gap-1.5 md:hidden"
+                role="tablist"
+                aria-label="Project pages"
+              >
+                {Array.from({ length: totalPages }, (_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === page}
+                    aria-label={`Go to project page ${i + 1}`}
+                    onClick={() => setPage(i)}
+                    className={cn(
+                      'h-2 rounded-full transition-all duration-200',
+                      i === page ? 'w-6 bg-accent' : 'w-2 bg-border-default hover:bg-border-hover'
+                    )}
+                  />
+                ))}
+              </div>
+              <div className="flex justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  className={cn(
+                    'inline-flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-xl border border-border-default bg-background transition-colors',
+                    'hover:bg-elevated hover:border-border-hover text-primary-text active:scale-[0.98]'
+                  )}
+                  aria-label="Previous projects"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  className={cn(
+                    'inline-flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-xl border border-border-default bg-background transition-colors',
+                    'hover:bg-elevated hover:border-border-hover text-primary-text active:scale-[0.98]'
+                  )}
+                  aria-label="Next projects"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

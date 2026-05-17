@@ -43,10 +43,25 @@ module.exports = {
           from: { transform: 'translateX(0)' },
           to: { transform: 'translateX(-50%)' },
         },
+        'skills-marquee': {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
+        'skills-marquee-reverse': {
+          from: { transform: 'translateX(-50%)' },
+          to: { transform: 'translateX(0)' },
+        },
+        'skills-glow-pulse': {
+          '0%, 100%': { opacity: '0.35', transform: 'scale(1)' },
+          '50%': { opacity: '0.65', transform: 'scale(1.08)' },
+        },
       },
       animation: {
         'testimonial-marquee':
           'testimonial-marquee 42s linear infinite',
+        'skills-marquee': 'skills-marquee 28s linear infinite',
+        'skills-marquee-reverse': 'skills-marquee-reverse 32s linear infinite',
+        'skills-glow-pulse': 'skills-glow-pulse 4s ease-in-out infinite',
       },
     },
   },
